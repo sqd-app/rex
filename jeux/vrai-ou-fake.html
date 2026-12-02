@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vrai ou Fake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@700;900&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: piquant et drôle, un jeu de 60 s entre collègues, jamais moralisateur
+   IDEA: une carte à jouer qu'on retourne, comme un jeu de société de salle de pause
+   PICTURE: la carte affirmation, grande, au centre, avec deux gros boutons VRAI / FAKE
+   COLOUR and TYPE: charte SquadEasy, blanc + Chestnut, accents Acid Yellow, Green, Soft Red, Fuschia ; texte toujours noir sur couleur ; Epilogue 900 + Inter
+   LAYOUT: une colonne mobile, chrono et score en haut, carte, boutons au pouce */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#000,#f4f4f4);--soft:light-dark(#5b5b5b,#b8b8b8);
+--chest:#E1C19E;--acid:#E9FF60;--green:#6FB853;--red:#E0493C;--fus:#EF5DA8;--lila:#B2B0FF;--mint:#C7F0BD}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:16px max(4vw,16px) 32px;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.logo{font:900 17px/0.95 Epilogue,sans-serif;letter-spacing:-.02em}
+.tag{font-size:13px;color:var(--soft)}
+h1,.big{font-family:Epilogue,sans-serif;font-weight:900;text-transform:uppercase;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,12vw,52px)}
+.hero{background:var(--chest);color:#000;padding:28px 22px;margin:0 -2px 18px;position:relative;overflow:hidden}
+.hero h1 span{background:var(--acid);padding:0 .12em}
+.hero p{margin:14px 0 0;font-size:17px}
+.rules{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+.rules li{display:flex;gap:12px;align-items:baseline}
+.rules b{font:900 20px Epilogue,sans-serif;min-width:64px}
+.btn{appearance:none;border:0;cursor:pointer;font:900 18px Epilogue,sans-serif;text-transform:uppercase;color:#000;min-height:56px;padding:0 20px;width:100%;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:3px solid var(--fus);outline-offset:3px}
+.go{background:var(--acid);box-shadow:5px 5px 0 #000}
+.hud{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+.hud .n{font:900 34px/1 Epilogue,sans-serif}
+.hud small{display:block;font-size:13px;color:var(--soft)}
+.bar{height:10px;background:light-dark(#eee,#2a2a2a);margin-bottom:18px}
+.bar i{display:block;height:100%;width:100%;background:var(--fus);transform-origin:left}
+.bar.low i{background:var(--red)}
+.card{background:var(--chest);color:#000;padding:24px 22px;min-height:260px;display:flex;flex-direction:column;box-shadow:6px 6px 0 #000;margin-bottom:22px}
+.card .k{font-size:13px;font-weight:700;margin-bottom:10px}
+.card .q{font:800 clamp(22px,6.4vw,27px)/1.2 Epilogue,sans-serif;margin:0;text-wrap:balance}
+.fb{margin-top:auto;padding-top:16px}
+.verdict{display:inline-block;font:900 17px Epilogue,sans-serif;text-transform:uppercase;padding:4px 10px;margin-bottom:8px}
+.ok{background:var(--green)}.ko{background:var(--red)}
+.fb p{margin:0;font-size:16px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.vrai{background:var(--green);font-size:22px;min-height:72px}
+.fake{background:var(--red);font-size:22px;min-height:72px}
+.next{background:var(--acid);min-height:64px;box-shadow:5px 5px 0 #000}
+.pause{text-align:center;font-size:13px;color:var(--soft);margin:10px 0 0}
+.score{background:var(--acid);color:#000;padding:28px 22px;box-shadow:6px 6px 0 #000;margin-bottom:22px}
+.score .big{font-size:clamp(64px,22vw,96px)}
+.score p{margin:6px 0 0;font-size:17px}
+.team{display:inline-block;background:#000;color:var(--acid);font-weight:700;padding:4px 10px;margin-top:14px}
+h2{font:900 20px Epilogue,sans-serif;text-transform:uppercase;margin:0 0 12px}
+.miss{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:10px}
+.miss li{background:var(--mint);color:#000;padding:14px 16px}
+.miss b{display:block;margin-bottom:4px}
+.foot{margin-top:auto;padding-top:24px;font-size:13px;color:var(--soft)}
+[hidden]{display:none!important}
+.pop{animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.94) rotate(-1deg);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">squad<br>easy</div><div class="tag">Mini-jeu · prototype</div></div>
+
+  <section id="start">
+    <div class="hero">
+      <h1>Vrai ou <span>fake</span>&nbsp;?</h1>
+      <p>Des idées reçues sur la planète. Certaines sont vraies, d'autres complètement à côté. À toi de trier.</p>
+    </div>
+    <ul class="rules">
+      <li><b>60 s</b><span>pour enchaîner un max d'affirmations</span></li>
+      <li><b>+10</b><span>points par bonne réponse, zéro pénalité</span></li>
+      <li><b>Pause</b><span>le chrono s'arrête pendant les explications</span></li>
+    </ul>
+    <button class="btn go" id="goBtn">C'est parti</button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="hud">
+      <div><small>Chrono</small><span class="n" id="time">60</span></div>
+      <div style="text-align:right"><small>Score</small><span class="n" id="pts">0</span></div>
+    </div>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <article class="card" id="card">
+      <div class="k" id="num">Affirmation 1</div>
+      <p class="q" id="q"></p>
+      <div class="fb" id="fb" hidden>
+        <span class="verdict" id="verdict"></span>
+        <p id="expl"></p>
+      </div>
+    </article>
+    <div class="duo" id="answers">
+      <button class="btn vrai" id="vBtn">Vrai</button>
+      <button class="btn fake" id="fBtn">Fake</button>
+    </div>
+    <div id="nextWrap" hidden>
+      <button class="btn next" id="nextBtn">Suivante</button>
+      <p class="pause">Chrono en pause</p>
+    </div>
+  </section>
+
+  <section id="end" hidden>
+    <div class="score">
+      <div class="tag" style="color:#000" id="endTitle">Temps écoulé&nbsp;!</div>
+      <div class="big" id="final">0</div>
+      <p id="sum"></p>
+      <p id="mood"></p>
+      <span class="team" id="team"></span>
+    </div>
+    <div id="missWrap">
+      <h2>Ce qui t'a piégé</h2>
+      <ul class="miss" id="miss"></ul>
+    </div>
+    <button class="btn go" id="againBtn">Rejouer</button>
+  </section>
+
+  <p class="foot">Prototype de démonstration : rien n'est enregistré. En vrai, une seule partie par personne et le score part directement vers l'équipe.</p>
+</div>
+
+<script>
+{
+const DATA=[
+ ["Le verre se recycle à l'infini.",1,"Sans perdre en qualité. Ta bouteille peut redevenir une bouteille, encore et encore."],
+ ["Le papier aussi se recycle à l'infini.",0,"Ses fibres s'abîment à chaque passage : environ 5 vies en moyenne. Presque autant qu'un chat."],
+ ["Avant de trier une bouteille en plastique, il faut enlever le bouchon.",0,"Laisse-le vissé, il se recycle aussi. C'est même pour ça qu'il reste accroché maintenant."],
+ ["Il faut rincer ses pots de yaourt avant de les mettre au tri.",0,"Bien les vider suffit. Les rincer, c'est gâcher de l'eau pour rien."],
+ ["Depuis 2023, tous les emballages et papiers vont dans le bac jaune, partout en France.",1,"Pot de yaourt, film plastique, barquette, enveloppe : tout au jaune. Plus d'excuse."],
+ ["Vider sa boîte mail, c'est LE geste n°1 pour réduire l'impact du numérique.",0,"L'essentiel de l'impact vient de la fabrication de nos appareils. Garder son téléphone plus longtemps pèse bien plus lourd."],
+ ["Les vaches rejettent surtout leur méthane en pétant.",0,"Raté : c'est surtout en rotant. Bon appétit."],
+ ["À quantité égale, le méthane réchauffe plus que le CO2.",1,"Près de 30 fois plus sur un siècle. Les rots des vaches comptent vraiment."],
+ ["Une douche de 5 minutes consomme moins d'eau qu'un bain.",1,"Plusieurs fois moins. Chanter sous la douche reste autorisé."],
+ ["Un appareil en veille ne consomme rien.",0,"La petite lumière rouge consomme en continu. Une multiprise avec interrupteur et c'est réglé."],
+ ["Les fraises de décembre poussent en plein champ en France.",0,"En hiver, elles viennent de serres chauffées ou de très loin. Patience jusqu'au printemps."],
+ ["Un mégot jeté par terre disparaît en quelques semaines.",0,"Il met des années à se dégrader et relâche des substances toxiques dans l'eau. Cendrier obligatoire."],
+ ["Un couvercle sur la casserole fait bouillir l'eau plus vite.",1,"Et ça économise de l'énergie. Gratuit, facile, efficace."],
+ ["L'aluminium d'une canette se recycle à l'infini.",1,"Comme le verre. Une canette peut revenir en canette, encore et encore."],
+ ["Une ampoule LED consomme plus qu'une ampoule halogène.",0,"C'est l'inverse : la LED consomme beaucoup moins et dure bien plus longtemps."],
+ ["Le chameau stocke de l'eau dans sa bosse.",0,"C'est de la graisse, sa réserve d'énergie. Pas une gourde intégrée."],
+ ["Pour un Paris-Marseille, le train émet beaucoup moins de CO2 que l'avion.",1,"Beaucoup moins, surtout en France où l'électricité est peu carbonée."],
+ ["En France, la majorité de l'électricité vient du nucléaire.",1,"Environ deux tiers de la production. Le reste : hydraulique, éolien, solaire et un peu de gaz."],
+ ["Un sac en papier est toujours plus écolo qu'un sac plastique.",0,"Pas forcément : sa fabrication pèse lourd. Le meilleur sac, c'est celui que tu réutilises."],
+ ["Manger local, c'est toujours mieux que manger de saison.",0,"Une tomate locale poussée sous serre chauffée en hiver peut peser plus lourd qu'une tomate de saison importée. La saison d'abord."],
+ ["Le jean fait partie des vêtements les plus gourmands en eau à fabriquer.",1,"La culture du coton boit énormément. La seconde main, c'est la classe."],
+ ["La vidéo en ligne représente la plus grosse part du trafic internet.",1,"Et de loin. Baisser la qualité quand l'écran est petit, ça change déjà beaucoup."],
+ ["Une plante verte sur ton bureau suffit à purifier l'air de la pièce.",0,"Il en faudrait des centaines. Ouvrir la fenêtre 10 minutes fait bien mieux."]
+];
+const $=id=>document.getElementById(id);
+const S={start:$('start'),play:$('play'),end:$('end')};
+const LEN=60000;let deck=[],i=0,score=0,good=0,seen=0,left=LEN,last=0,running=false,answered=false,missed=[],raf=0;
+
+function show(k){for(const n in S)S[n].hidden=n!==k;window.scrollTo(0,0)}
+function shuffle(a){for(let j=a.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[a[j],a[r]]=[a[r],a[j]]}return a}
+
+function start(){
+  deck=shuffle(DATA.slice());i=0;score=0;good=0;seen=0;left=LEN;missed=[];
+  $('pts').textContent='0';show('play');next();
+}
+function next(){
+  if(i>=deck.length){finish(true);return}
+  const c=deck[i];answered=false;
+  $('num').textContent='Affirmation '+(i+1);
+  $('q').textContent=c[0];
+  $('fb').hidden=true;$('answers').hidden=false;$('nextWrap').hidden=true;
+  const card=$('card');card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+  running=true;last=performance.now();tick();
+  $('vBtn').focus({preventScroll:true});
+}
+function tick(){
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(t=>{
+    if(!running)return;
+    left-=t-last;last=t;
+    if(left<=0){left=0;paint();finish(false);return}
+    paint();tick();
+  });
+}
+function paint(){
+  $('time').textContent=Math.ceil(left/1000);
+  $('barFill').style.transform='scaleX('+(left/LEN)+')';
+  $('bar').classList.toggle('low',left<10000);
+}
+function answer(v){
+  if(answered||!running)return;
+  answered=true;running=false;cancelAnimationFrame(raf);seen++;
+  const c=deck[i],win=(v===c[1]);
+  if(win){score+=10;good++;$('pts').textContent=score}
+  else missed.push(c);
+  const vd=$('verdict');
+  vd.textContent=win?'Bien vu ! +10':'Raté ! C’était '+(c[1]?'vrai':'fake');
+  vd.className='verdict '+(win?'ok':'ko');
+  $('expl').textContent=c[2];
+  $('fb').hidden=false;$('answers').hidden=true;$('nextWrap').hidden=false;
+  i++;
+  $('nextBtn').focus({preventScroll:true});
+}
+function finish(all){
+  running=false;cancelAnimationFrame(raf);
+  $('endTitle').textContent=all?'Tu as tout vu !':'Temps écoulé !';
+  $('final').textContent=score+' pts';
+  $('sum').textContent=good+' bonne'+(good>1?'s':'')+' réponse'+(good>1?'s':'')+' sur '+seen;
+  const r=seen?good/seen:0;
+  $('mood').textContent=!seen?'Le chrono a gagné cette fois. Revanche ?':r>=.85?'Expert·e certifié·e. Ton équipe peut te remercier.':r>=.6?'Solide ! Encore deux ou trois pièges et c’est le sans-faute.':'Les idées reçues ont la vie dure. Jette un œil à ce qui t’a piégé.';
+  $('team').textContent='+'+score+' pts pour ton équipe';
+  $('missWrap').hidden=!missed.length;
+  $('miss').innerHTML='';
+  for(const c of missed){
+    const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('span');
+    b.textContent=c[0]+' → '+(c[1]?'VRAI':'FAKE');s.textContent=c[2];
+    li.append(b,s);$('miss').append(li);
+  }
+  show('end');
+}
+$('goBtn').addEventListener('click',start);
+$('againBtn').addEventListener('click',start);
+$('vBtn').addEventListener('click',()=>answer(1));
+$('fBtn').addEventListener('click',()=>answer(0));
+$('nextBtn').addEventListener('click',next);
+document.addEventListener('keydown',e=>{
+  if(S.play.hidden)return;
+  const k=e.key.toLowerCase();
+  if(!answered&&k==='v')answer(1);
+  else if(!answered&&k==='f')answer(0);
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running){last=performance.now()}});
+}
+</script>
+</body>
+</html>
